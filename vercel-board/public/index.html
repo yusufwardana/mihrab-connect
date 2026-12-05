@@ -172,7 +172,6 @@
       html[data-tema="terang"] .sched-row.passed .tm,
       html[data-tema="terang"] .sched-row.passed .iq{ color:var(--warm); }
       html[data-tema="terang"] .sched-row.passed .iq{ opacity:1; }
-      html[data-tema="terang"] .hero-bar{ background:rgba(23,53,42,.15); }
       html[data-tema="terang"] .qris-box{ background:rgba(23,53,42,.05); }
       html[data-tema="terang"] .slide-dots i{ background:rgba(23,53,42,.28); }
       html[data-tema="terang"] .murotal-state.on{ color:#256B3A; }
@@ -310,7 +309,8 @@
         color:var(--warm); white-space:nowrap;
       }
       .chip b{ color:var(--gold-soft); font-weight:800; }
-      .chip .dot{ width:.58em; height:.58em; border-radius:50%; background:var(--gold); flex:0 0 auto; }
+      .chip .dot{ width:.58em; height:.58em; border-radius:50%; background:var(--gold); flex:0 0 auto; animation:pulse 2.4s ease-in-out infinite; }
+      @keyframes pulse{ 0%,100%{ opacity:1; transform:scale(1); } 50%{ opacity:.45; transform:scale(.75); } }
       .chip.live .dot{ background:#7FD08C; box-shadow:0 0 0 .28em rgba(127,208,140,.18); }
       .chip.warn{ border-color:rgba(232,180,160,.55); }
       .chip.warn b{ color:var(--alert); }
@@ -342,6 +342,7 @@
         border:1px solid transparent; border-radius:.55em;
         background:rgba(247,241,227,.06);
         min-height:0;
+        transition:background-color .45s ease, border-color .45s ease, transform .45s ease;
       }
       .sched-row .nm{ font-size:1.28em; font-weight:600; color:var(--warm); display:flex; align-items:baseline; gap:.55em; }
       .sched-row .iq{ font-size:.88em; font-weight:600; color:var(--warm-dim); opacity:1; letter-spacing:.03em; }
@@ -352,6 +353,7 @@
         background:linear-gradient(90deg, rgba(201,169,98,.32), rgba(201,169,98,.12));
         border-color:var(--gold);
         box-shadow:inset 0 0 0 1px var(--gold);
+        transform:translateX(4px);
       }
       .sched-row.next .nm{ color:var(--warm); font-weight:800; }
       .sched-row.next .tm{ color:var(--warm); }
@@ -399,11 +401,18 @@
       }
       .hero-sub{ font-size:1.1em; color:var(--warm); margin-top:.35em; line-height:1.5; }
       .hero-sub b{ color:var(--gold-soft); }
-      .hero-bar{
-        height:.42em; border-radius:999px; background:rgba(247,241,227,.12);
-        margin-top:.8em; overflow:hidden;
-      }
-      .hero-bar i{ display:block; height:100%; width:0%; background:var(--gold); border-radius:999px; transition:width 1s linear; }
+      /* Cincin progres countdown (motion v1): dua cincin konsentris di sekitar
+         angka countdown — luar emas menuju adzan, dalam emas-lembut menuju iqomah.
+         Ukuran mengikuti demo (24vh, maks 240px); angka 5,2em lebih lebar dari
+         diameter cincin, jadi cincin tampak sebagai busur di atas/bawah angka. */
+      .ring-wrap{ position:relative; flex:0 0 auto; width:24vh; width:min(24vh,240px); margin:.6em auto .2em; }
+      .ring-wrap svg{ display:block; width:100%; height:auto; transform:rotate(-90deg); }
+      .ring-bg{ fill:none; stroke:rgba(247,241,227,.12); stroke-width:7; }
+      .ring-fg{ fill:none; stroke:var(--gold); stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+      .ring-iq{ fill:none; stroke:var(--gold-soft); stroke-width:3; stroke-linecap:round; opacity:.75; transition:stroke-dashoffset 1s linear; }
+      .ring-center{ position:absolute; top:0; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:center; }
+      .hero-count .digit{ display:inline-block; transition:transform .25s ease, color .25s ease; }
+      .hero-count .digit.tick{ transform:translateY(-3px); color:var(--gold-soft); }
       .duo{ display:grid; grid-template-columns:1fr 1fr; gap:1em; flex:0 0 auto; min-height:0; }
       .mini{
         border:1px solid var(--line-soft); border-radius:.8em;
@@ -434,10 +443,12 @@
       }
       .slide{
         position:absolute; top:0; right:0; bottom:0; left:0; inset:0; padding:1.15em 1.25em; /* fallback WebView lama: tanpa inset */
-        opacity:0; visibility:hidden; transition:opacity .7s ease, visibility 0s linear .7s;
-        display:flex; flex-direction:column;
+        opacity:0; visibility:hidden; transform:translateX(28px);
+        transition:opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+        display:flex; flex-direction:column; pointer-events:none;
       }
-      .slide.active{ opacity:1; visibility:visible; transition:opacity .7s ease, visibility 0s; }
+      .slide.active{ opacity:1; visibility:visible; transform:translateX(0); transition:opacity .45s ease, transform .45s ease, visibility 0s; pointer-events:auto; }
+      .slide.exit{ opacity:0; transform:translateX(-28px); }
       .slide .tag{
         align-self:flex-start; font-size:.76em; font-weight:800; letter-spacing:.24em;
         color:var(--green-950); background:var(--gold); border-radius:.3em; padding:.3em .7em;
@@ -498,7 +509,8 @@
       .petugas-row span{ color:var(--warm); letter-spacing:.04em; }
       .petugas-row b{ color:var(--warm); font-weight:700; text-align:right; }
       .slide-dots{ display:flex; gap:.5em; justify-content:center; padding-top:.75em; }
-      .slide-dots i{ width:2.1em; height:.32em; border-radius:999px; background:rgba(247,241,227,.22); }
+      .slide-dots i{ width:2.1em; height:.32em; border-radius:999px; background:rgba(247,241,227,.22); cursor:pointer; transition:background-color .3s ease; }
+      .slide-dots i:focus{ outline:2px solid var(--gold-soft); outline-offset:2px; }
       .slide-dots i.on{ background:var(--gold); }
 
       /* --- Running text --- */
@@ -513,18 +525,26 @@
         background:var(--gold); color:var(--green-950);
         font-weight:800; letter-spacing:.18em; font-size:.86em; padding:0 1.2em;
       }
-      .ticker-viewport{ flex:1; overflow:hidden; display:flex; align-items:center; }
+      .ticker-viewport{ flex:1; overflow:hidden; display:flex; align-items:center; -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
+      .ticker-viewport:hover .ticker-track{ animation-play-state:paused; }
       .ticker-track{
-        display:inline-flex; white-space:nowrap; will-change:transform;
-        animation:tick 46s linear infinite;
+        display:inline-flex; flex:0 0 auto; white-space:nowrap; will-change:transform;
       }
+      /* Marquee baru jalan setelah JS mengisi + mengukur konten (.ready) — sebelum
+         itu tampil statis "Memuat pengumuman…". flex:0 0 auto mencegah track
+         menyusut di dalam viewport (flex), supaya -50% tepat satu belahan. */
+      .ticker-track.ready{ animation:tick 46s linear infinite; }
       .ticker-track span{ font-size:1.18em; font-weight:600; color:var(--warm); padding-right:3.2em; }
       .ticker-track b{ color:var(--gold-soft); }
       @keyframes tick{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
       @media (prefers-reduced-motion: reduce){
-        .ticker-track{ animation:none; }
-        .slide{ transition:none; }
-        .hero-bar i{ transition:none; }
+        *,*::before,*::after{ animation-duration:.15s !important; animation-iteration-count:1 !important; transition-duration:.15s !important; }
+        .ticker-track, .ticker-track.ready{ animation:none; }
+        .slide, .slide.active, .slide.exit{ transform:none; }
+        .sched-row.next{ transform:none; }
+        .hero-count .digit.tick{ transform:none; }
+        .ring-fg, .ring-iq{ transition:none; }
+        .chip .dot{ animation:none; }
       }
 
       /* --- Overlay mode sholat --- */
@@ -619,7 +639,6 @@
       .hero-name{ font-size:3.1em; }
       .hero-count{ font-size:5.2em; }
       .hero-sub{ font-size:1.15em; }
-      .hero-bar{ margin-top:1.1em; height:.5em; }
       .mini{ padding:1.15em 1.25em; }
       .mini h3{ font-size:.95em; }
       .mini .big{ font-size:2.2em; }
@@ -636,10 +655,9 @@
       .ticker-label{ font-size:1em; }
       #slideFriday{ justify-content:space-between; }
       #slideFriday .petugas{ margin-top:1.2em; }
-      /* Di TV, running text menjadi rotasi pesan di tempat (tidak keluar bingkai) */
-      .ticker-track{ animation:none; display:block; width:100%; white-space:normal; }
-      .ticker-track span{ display:none; white-space:nowrap; padding-right:0; font-size:1.25em; }
-      .ticker-track span.show{ display:block; }
+      /* Di TV, running text berjalan sebagai marquee (motion v1) — isi digandakan
+         oleh JS agar loop -50% mulus; jeda saat hover (mouse) bila ada. */
+      .ticker-track span{ font-size:1.25em; }
       /* Fokus awal D-pad di TV: cincin emas pada bingkai Board */
       .board:focus{ outline:3px solid var(--gold-soft); outline-offset:3px; }
       .qris-box img{ width:100%; height:100%; object-fit:contain; display:block; }
@@ -730,9 +748,15 @@
               <div class="hero">
                 <div class="hero-label" id="heroLabel">MENUJU ADZAN</div>
                 <div class="hero-name serif" id="heroName">—</div>
-                <div class="hero-count" id="heroCount">--:--:--</div>
+                <div class="ring-wrap" aria-hidden="true">
+                  <svg viewBox="0 0 200 200">
+                    <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
+                    <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
+                    <circle class="ring-iq" id="ringIq" cx="100" cy="100" r="72" stroke-dasharray="452.39" stroke-dashoffset="452.39"></circle>
+                  </svg>
+                  <div class="ring-center"><div class="hero-count" id="heroCount">--:--:--</div></div>
+                </div>
                 <div class="hero-sub" id="heroSub">—</div>
-                <div class="hero-bar" aria-hidden="true"><i id="heroBar"></i></div>
               </div>
               <div class="duo">
                 <div class="mini">
@@ -788,7 +812,7 @@
                   <p class="kaj-meta" id="kajianText"></p>
                 </article>
               </div>
-              <div class="slide-dots" id="slideDots" aria-hidden="true"><i class="on"></i><i></i><i></i><i id="dotKajian" style="display:none"></i></div>
+              <div class="slide-dots" id="slideDots" role="group" aria-label="Pilih slide info masjid"><i class="on"></i><i></i><i></i><i id="dotKajian" style="display:none"></i></div>
             </div>
           </div>
 
@@ -851,7 +875,7 @@
       var elDateGreg = $("dateGreg"), elDateHijri = $("dateHijri");
       var elSched = $("schedList");
       var elHeroLabel = $("heroLabel"), elHeroName = $("heroName"),
-          elHeroCount = $("heroCount"), elHeroSub = $("heroSub"), elHeroBar = $("heroBar");
+          elHeroCount = $("heroCount"), elHeroSub = $("heroSub");
       var elChipMode = $("chipMode"), elChipMurotal = $("chipMurotal");
       var elSyncState = $("syncState");
       var elEventName = $("eventName"), elEventDays = $("eventDays"), elEventDate = $("eventDate");
@@ -990,31 +1014,37 @@
         prayers.forEach(function(p){ rowEls[p.id] = $("row-" + p.id); });
       }
 
-      /* ---------- Ticker: hanya pengumuman tayang; netral bila kosong ---------- */
-      var tickerSpans = [], tickerIdx = 0, tickerTimer = null;
+      /* ---------- Ticker marquee (motion v1): hanya pengumuman tayang; netral bila kosong.
+         Isi digandakan jadi dua belahan identik agar animasi translateX(-50%) loop mulus;
+         durasi dihitung dari lebar konten (~45px/detik). Rebuild dilewati bila isi sama
+         supaya marquee tidak melompat tiap poll 60 detik. */
+      var lastTickerKey = "";
       function buildTicker(){
         var track = $("tickerTrack");
         var items = (payload && payload.pengumuman_tayang) || [];
-        var html = "";
+        var key = items.map(function(p){ return p.isi; }).join("\u2016") + "|" + ((payload.masjid && payload.masjid.nama) || "");
+        if (key === lastTickerKey) return;
+        lastTickerKey = key;
+        var half = "";
         if (items.length){
-          items.forEach(function(p){
-            html += "<span>" + esc(p.isi) + "</span>";
-          });
+          items.forEach(function(p){ half += "<span>" + esc(p.isi) + "</span>"; });
         } else {
-          html = "<span>Mihrab Connect Board — " + esc((payload.masjid && payload.masjid.nama) || "Masjid") + "</span>";
+          half = "<span>Mihrab Connect Board — " + esc((payload.masjid && payload.masjid.nama) || "Masjid") + "</span>";
         }
-        track.innerHTML = html + html; // gandakan agar rotasi mulus
-        tickerSpans = Array.prototype.slice.call(track.querySelectorAll("span"));
-        tickerIdx = 0;
-        tickerSpans.forEach(function(s, i){ s.classList.toggle("show", i === 0); });
-        if (tickerTimer) clearInterval(tickerTimer);
-        // Rotasi pesan di tempat (layar TV) setiap 6 detik.
-        tickerTimer = setInterval(function(){
-          if (!tickerSpans.length) return;
-          tickerSpans[tickerIdx].classList.remove("show");
-          tickerIdx = (tickerIdx + 1) % tickerSpans.length;
-          tickerSpans[tickerIdx].classList.add("show");
-        }, 6000);
+        track.innerHTML = half + half;
+        /* Ulangi belahan sampai lebarnya minimal 1x lebar viewport — kalau tidak,
+           ujung track kosong saat marquee berjalan. */
+        var vw = track.parentElement ? track.parentElement.clientWidth : 0;
+        var guard = 0;
+        while (vw > 0 && track.scrollWidth / 2 < vw && guard < 6){
+          half += half;
+          track.innerHTML = half + half;
+          guard++;
+        }
+        var w = track.scrollWidth / 2;
+        var dur = Math.max(18, Math.min(60, w / 45));
+        track.style.animationDuration = dur + "s";
+        track.classList.add("ready");
       }
 
       function buildKas(){
@@ -1126,7 +1156,34 @@
         if (dot) dot.style.display = "";
       }
 
-      /* ---------- Rotasi slide ---------- */
+      /* ---------- Cincin countdown (motion v1) ---------- */
+      var ringFg = $("ringFg"), ringIq = $("ringIq");
+      var RING_C1 = 2 * Math.PI * 88, RING_C2 = 2 * Math.PI * 72;
+      if (ringFg){ ringFg.style.strokeDasharray = RING_C1; ringFg.style.strokeDashoffset = RING_C1; }
+      if (ringIq){ ringIq.style.strokeDasharray = RING_C2; ringIq.style.strokeDashoffset = RING_C2; }
+      /* Progres 0..1: cincin luar menuju adzan, cincin dalam menuju iqomah. */
+      function setRings(adzanProg, iqProg){
+        if (ringFg) ringFg.style.strokeDashoffset = RING_C1 * (1 - Math.max(0, Math.min(1, adzanProg)));
+        if (ringIq) ringIq.style.strokeDashoffset = RING_C2 * (1 - Math.max(0, Math.min(1, iqProg)));
+      }
+      /* Odometer: digit yang berubah naik sedikit + menguning selama 300ms. */
+      var lastCount = "";
+      function setCount(text){
+        if (text === lastCount) return;
+        var html = "";
+        for (var i = 0; i < text.length; i++){
+          var ch = text[i], cls = "digit";
+          if (lastCount && lastCount[i] !== ch && ch !== ":") cls += " tick";
+          html += '<span class="' + cls + '">' + ch + "</span>";
+        }
+        elHeroCount.innerHTML = html;
+        lastCount = text;
+        setTimeout(function(){
+          Array.prototype.forEach.call(elHeroCount.querySelectorAll(".tick"), function(d){ d.classList.remove("tick"); });
+        }, 300);
+      }
+
+      /* ---------- Rotasi slide (motion v1) ---------- */
       var slideIdx = 0, slideTimer = null;
       /* Daftar slide/dot dihitung tiap kali dari DOM — slide yang sedang
          disembunyikan (display:none, mis. slide kajian bila tidak ada
@@ -1137,13 +1194,20 @@
       function dotsAktif(){
         return Array.prototype.slice.call(document.querySelectorAll("#slideDots i")).filter(function(d){ return d.style.display !== "none"; });
       }
+      /* Transisi ala continuity-craft: slide lama keluar dulu (450ms), slide baru
+         masuk tertunda 200ms dari arah berlawanan. */
       function showSlide(i){
         var slides = slidesAktif(), dots = dotsAktif();
         if (!slides.length) return;
-        slideIdx = ((i % slides.length) + slides.length) % slides.length;
-        Array.prototype.slice.call(document.querySelectorAll("#slideStage .slide")).forEach(function(s){ s.classList.remove("active"); });
-        Array.prototype.slice.call(document.querySelectorAll("#slideDots i")).forEach(function(d){ d.classList.remove("on"); });
-        slides.forEach(function(s, k){ s.classList.toggle("active", k === slideIdx); });
+        var target = ((i % slides.length) + slides.length) % slides.length;
+        var prev = slides[slideIdx], next = slides[target];
+        if (target === slideIdx && next.classList.contains("active")) return;
+        slideIdx = target;
+        if (prev && prev !== next){
+          prev.classList.add("exit");
+          setTimeout(function(){ prev.classList.remove("active", "exit"); }, 450);
+        }
+        setTimeout(function(){ next.classList.add("active"); }, (prev && prev !== next) ? 200 : 0);
         dots.forEach(function(d, k){ d.classList.toggle("on", k === slideIdx); });
       }
       function startSlideTimer(){
@@ -1152,6 +1216,26 @@
           if (!board.classList.contains("mode-sholat")) showSlide(slideIdx + 1);
         }, 9000);
       }
+      function restartSlideTimer(){ startSlideTimer(); }
+      /* Dot kini kontrol klik (dulu hanya indikator): klik / Enter / Spasi
+         melompat ke slide itu dan me-restart timer 9 detik. */
+      Array.prototype.slice.call(document.querySelectorAll("#slideDots i")).forEach(function(d, k){
+        d.setAttribute("role", "button");
+        d.setAttribute("tabindex", "0");
+        d.setAttribute("aria-label", "Tampilkan slide " + (k + 1));
+        d.addEventListener("click", function(){
+          var idx = dotsAktif().indexOf(d);
+          if (idx >= 0){ showSlide(idx); restartSlideTimer(); }
+        });
+        d.addEventListener("keydown", function(e){
+          var kk = e.key || "";
+          if (kk === "Enter" || kk === " " || e.keyCode === 13 || e.keyCode === 32){
+            e.preventDefault();
+            var idx = dotsAktif().indexOf(d);
+            if (idx >= 0){ showSlide(idx); restartSlideTimer(); }
+          }
+        });
+      });
       startSlideTimer();
 
       /* ---------- Mesin status utama (jam nyata; mode diturunkan dari jadwal) ---------- */
@@ -1172,9 +1256,9 @@
           // Tanpa jadwal: jangan tampilkan jam palsu.
           elHeroLabel.textContent = "JADWAL SHOLAT";
           elHeroName.textContent = "Jadwal belum tersedia";
-          elHeroCount.textContent = "--:--:--";
+          setCount("--:--:--");
           elHeroSub.textContent = "Isi koordinat masjid di Admin agar jadwal sholat tampil di Board.";
-          elHeroBar.style.width = "0%";
+          setRings(0, 0);
           elChipMode.textContent = "TANPA JADWAL";
           elMurState.classList.remove("on"); elMurState.classList.remove("soon");
           elMurStateText.textContent = "SIAGA";
@@ -1247,17 +1331,17 @@
           modeText = "JUMAT — KHUTBAH";
           elHeroLabel.textContent = "SHOLAT JUMAT SEDANG BERLANGSUNG";
           elHeroName.textContent = "Khutbah Jumat";
-          elHeroCount.textContent = fmtClock(now);
+          setCount(fmtClock(now));
           elHeroSub.innerHTML = "Hitung mundur iqomah <b>mati</b> pada mode Jumat. Layar menampilkan informasi khutbah dan petugas.";
-          elHeroBar.style.width = "100%";
+          setRings(1, 1);
         } else if (phase === "sholat"){
           modeText = "SHOLAT";
           elHeroLabel.textContent = "SEDANG BERLANGSUNG";
           elHeroName.textContent = "Sholat " + inPrayer.name;
           var endT = new Date(inPrayer.time.getTime() + (inPrayer.iqomah + SHOLAT_MINUTES) * 60000);
-          elHeroCount.textContent = fmtDur(endT.getTime() - now.getTime());
+          setCount(fmtDur(endT.getTime() - now.getTime()));
           elHeroSub.textContent = "Layar meredup selama sholat berlangsung.";
-          elHeroBar.style.width = "100%";
+          setRings(1, 1);
           elSholatTitle.textContent = "Sholat " + inPrayer.name;
           elSholatRemain.textContent = "Kembali ke tampilan normal dalam " + fmtDur(endT.getTime() - now.getTime()) + ".";
         } else if (phase === "iqomah"){
@@ -1265,20 +1349,25 @@
           var iqT = new Date(focus.time.getTime() + focus.iqomah * 60000);
           elHeroLabel.textContent = "MENUJU IQOMAH";
           elHeroName.textContent = focus.name;
-          elHeroCount.textContent = fmtDur(iqT.getTime() - now.getTime());
+          setCount(fmtDur(iqT.getTime() - now.getTime()));
           elHeroSub.innerHTML = "Adzan pukul <b>" + fmtClock(focus.time) + "</b> · Iqomah pukul <b>" + fmtClock(iqT) + "</b> — bersiap, rapatkan shaf.";
           var totalIq = focus.iqomah * 60000;
-          elHeroBar.style.width = Math.max(0, Math.min(100, 100 - (iqT.getTime() - now.getTime()) / totalIq * 100)) + "%";
+          setRings(1, Math.max(0, Math.min(1, 1 - (iqT.getTime() - now.getTime()) / totalIq)));
         } else {
           var target = focus.time;
           elHeroLabel.textContent = isFriday && focus.id === "dzuhur" ? "MENUJU SHOLAT JUMAT" : "MENUJU ADZAN";
           elHeroName.textContent = focus.name;
-          elHeroCount.textContent = fmtDur(target.getTime() - now.getTime());
+          setCount(fmtDur(target.getTime() - now.getTime()));
           var iqInfo = focus.iqomah ? " · Iqomah +" + focus.iqomah + " menit setelah adzan" : (focus.id === "terbit" ? " · Awal waktu syuruq" : " · Tanpa hitung mundur iqomah");
           elHeroSub.innerHTML = "Adzan pukul <b>" + fmtClock(target) + "</b>" + iqInfo + ".";
           var prevT = prev ? prev.time.getTime() : target.getTime() - 3 * 3600000;
-          var pct = (now.getTime() - prevT) / (target.getTime() - prevT) * 100;
-          elHeroBar.style.width = Math.max(0, Math.min(100, pct)) + "%";
+          var pct = (now.getTime() - prevT) / (target.getTime() - prevT);
+          var iqProg = 0;
+          if (focus.iqomah){
+            var remainMs = target.getTime() - now.getTime();
+            if (remainMs <= focus.iqomah * 60000) iqProg = 1 - remainMs / (focus.iqomah * 60000);
+          }
+          setRings(pct, iqProg);
           if (isFriday) modeText = "JUMAT";
         }
         elChipMode.textContent = modeText;
