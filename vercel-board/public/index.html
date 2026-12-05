@@ -391,26 +391,31 @@
       }
       .hero-label{
         font-size:1em; font-weight:800; letter-spacing:.3em; color:var(--gold-soft);
+        position:relative; z-index:1;
       }
       .hero-name{
         font-size:2.9em; font-weight:600; line-height:1.05; margin:.08em 0 .02em; color:var(--warm);
+        position:relative; z-index:1;
       }
       .hero-count{
         font-size:4.6em; font-weight:800; line-height:1.02;
         font-variant-numeric:tabular-nums; color:var(--warm); letter-spacing:.01em;
+        position:relative; z-index:1; white-space:nowrap;
       }
-      .hero-sub{ font-size:1.1em; color:var(--warm); margin-top:.35em; line-height:1.5; }
+      .hero-sub{ position:relative; z-index:1; font-size:1.1em; color:var(--warm); margin-top:.35em; line-height:1.5; }
       .hero-sub b{ color:var(--gold-soft); }
-      /* Cincin progres countdown (motion v1): dua cincin konsentris di sekitar
-         angka countdown — luar emas menuju adzan, dalam emas-lembut menuju iqomah.
-         Ukuran mengikuti demo (24vh, maks 240px); angka 5,2em lebih lebar dari
-         diameter cincin, jadi cincin tampak sebagai busur di atas/bawah angka. */
-      .ring-wrap{ position:relative; flex:0 0 auto; width:24vh; width:min(24vh,240px); margin:.6em auto .2em; }
-      .ring-wrap svg{ display:block; width:100%; height:auto; transform:rotate(-90deg); }
+      /* Cincin progres countdown (motion v1): dua cincin konsentris sebagai
+         DEKORASI LATAR hero — luar emas menuju adzan, dalam emas-lembut menuju
+         iqomah. SVG absolute memenuhi hero dan meregang jadi elips
+         (preserveAspectRatio="none" di markup); angka countdown bebas selebar
+         hero dan tidak pernah membungkus. Rotasi awal -90° ada di <g> SVG,
+         bukan di CSS: memutar elemen SVG non-persegi akan menukar lebar/tinggi.
+         vector-effect="non-scaling-stroke" menjaga ketebalan garis 7/3. */
+      .ring-wrap{ position:absolute; top:0; right:0; bottom:0; left:0; inset:0; z-index:0; pointer-events:none; }
+      .ring-wrap svg{ display:block; width:100%; height:100%; }
       .ring-bg{ fill:none; stroke:rgba(247,241,227,.12); stroke-width:7; }
       .ring-fg{ fill:none; stroke:var(--gold); stroke-width:7; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
       .ring-iq{ fill:none; stroke:var(--gold-soft); stroke-width:3; stroke-linecap:round; opacity:.75; transition:stroke-dashoffset 1s linear; }
-      .ring-center{ position:absolute; top:0; right:0; bottom:0; left:0; display:flex; align-items:center; justify-content:center; }
       .hero-count .digit{ display:inline-block; transition:transform .25s ease, color .25s ease; }
       .hero-count .digit.tick{ transform:translateY(-3px); color:var(--gold-soft); }
       .duo{ display:grid; grid-template-columns:1fr 1fr; gap:1em; flex:0 0 auto; min-height:0; }
@@ -749,13 +754,15 @@
                 <div class="hero-label" id="heroLabel">MENUJU ADZAN</div>
                 <div class="hero-name serif" id="heroName">—</div>
                 <div class="ring-wrap" aria-hidden="true">
-                  <svg viewBox="0 0 200 200">
-                    <circle class="ring-bg" cx="100" cy="100" r="88"></circle>
-                    <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
-                    <circle class="ring-iq" id="ringIq" cx="100" cy="100" r="72" stroke-dasharray="452.39" stroke-dashoffset="452.39"></circle>
+                  <svg viewBox="0 0 200 200" preserveAspectRatio="none">
+                    <g transform="rotate(-90 100 100)">
+                      <circle class="ring-bg" cx="100" cy="100" r="88" vector-effect="non-scaling-stroke"></circle>
+                      <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92" vector-effect="non-scaling-stroke"></circle>
+                      <circle class="ring-iq" id="ringIq" cx="100" cy="100" r="72" stroke-dasharray="452.39" stroke-dashoffset="452.39" vector-effect="non-scaling-stroke"></circle>
+                    </g>
                   </svg>
-                  <div class="ring-center"><div class="hero-count" id="heroCount">--:--:--</div></div>
                 </div>
+                <div class="hero-count" id="heroCount">--:--:--</div>
                 <div class="hero-sub" id="heroSub">—</div>
               </div>
               <div class="duo">
