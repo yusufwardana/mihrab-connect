@@ -1,24 +1,44 @@
-# MIHRAB CONNECT
+# Mihrab Connect
 
-Kandidat brand induk untuk papan informasi masjid. Produk pertama:
-**Mihrab Connect Board** — papan informasi digital (layar TV).
+Open-source digital information board and management tools for mosques,
+built and maintained by [Yusuf Wardana](https://github.com/yusufwardana)
+(COSMICLABS), Indonesia.
 
-> **Status brand: BELUM FINAL.** Jangan pakai nama ini untuk pendaftaran
-> merek, pembelian domain, atau launching publik sebelum ada penilaian
-> konsultan KI.
+Mihrab Connect helps mosque administrators publish prayer schedules,
+announcements, Friday officer rosters, events, and transparent cash
+reports on a TV display — managed from a simple dashboard, with WhatsApp
+submissions reviewed before they appear. It is designed for real mosque
+operations: role-based access for the chair, treasurer, and caretaker,
+offline-friendly display for low-end Android TV boxes, and data that stays
+with the mosque when administrators change.
 
-## Hasil cek PDKI & domain (22 Nov 2026)
+**Status:** actively maintained. The Board and Admin are live and were
+validated in a pilot at Masjid Jami' Abdul Latief Al Furqon, Wuryantoro,
+Wonogiri, Indonesia (November 2026). "Mihrab Connect" is the working name
+of the project.
 
-- Frasa persis "MIHRAB CONNECT" **tidak ada** datanya di PDKI.
-- "MIHRAB" saja ada 11 catatan, tapi tidak satu pun di kelas 9, 35, 38,
-  atau 42.
-- Risiko fonetik di kelas target: **"Mihrob" kelas 9** (software, terdaftar
-  9 Sep 2026, Kukuh Hadi Wiyono) dan **"MIHIRA" kelas 42** (PaaS dan
-  komunitas online, terdaftar 2022, Tio Rosaline).
-- **mihrabconnect.com sudah dipakai** platform lain di bidang masjid, dan
-  nama "Mihrab Connect" juga dipakai SaaS manajemen masjid lain
-  (SolvingSoft).
-- PDKI adalah snapshot dan DJKI tidak menjamin datanya selalu mutakhir.
+## What's inside
+
+- **Board** — TV display: prayer times with adhan/iqamah countdown,
+  announcement ticker and slides, cash transparency, event and Friday
+  officer information. Vanilla HTML/CSS/JS with fallbacks for old WebViews
+  (Android 6 set-top boxes).
+- **Admin** — dashboard for announcements, cash book and handover, events,
+  schedules, administrators, archive, and audit log, with per-admin PIN
+  login and role permissions.
+- **Finance** — QRIS cash categories and one-click cash handover.
+- **WhatsApp intake** — Meta WhatsApp Cloud API webhook; submissions enter
+  a review queue and only appear after approval.
+- **Kiosk app** — Android kiosk (Kotlin) for TV boxes: autostart,
+  fullscreen, remote configuration, watchdog, offline cache.
+- **Backend** — Supabase/Postgres schema with row-level security
+  (`docs/supabase-schema.sql`, migrations in `docs/migrations/`).
+
+## License
+
+[MIT](LICENSE) © 2026 Yusuf Wardana (COSMICLABS).
+
+---
 
 ## Struktur produk
 
@@ -64,7 +84,7 @@ sumber Markdown-nya agar bisa diedit dan dilacak perubahannya.
 - Penyedia WhatsApp dikunci 22 Nov 2026: Meta Cloud API langsung
   (resmi; Rp0 di volume pilot). Semua kiriman WhatsApp masuk
   "menunggu" dan disetujui ketua dari dashboard — karena Sarino,
-  Gondes, dan Paijo memakai satu nomor yang sama (083871374743),
+  Gondes, dan Paijo memakai satu nomor yang sama,
   peran pengirim tidak bisa dibedakan dari nomor, jadi aturan spek
   "auto-tayang bila pengirim ketua" tidak berlaku untuk kiriman WA.
   Buat pengumuman dari dashboard tetap langsung tayang (pembuatnya
@@ -283,7 +303,7 @@ sumber Markdown-nya agar bisa diedit dan dilacak perubahannya.
   dikoreksi 19:29 WIB dari shareloc user: Masjid Jami' Abdul Latief
   Al Furqon, Ploso, Mlopoharjo, Wuryantoro, Wonogiri 57661, koordinat
   -7.89367, 110.84866; Ketua Sarino, Bendahara Gondes, Marbot Paijo
-  (ketiganya WA 083871374743, terdaftar); pengurus contoh + transaksi
+  (nomor WA terdaftar); pengurus contoh + transaksi
   uji Rp1.000 dihapus.
 - WhatsApp: penyedia dikunci 22 Nov 2026 (Meta Cloud API langsung,
   resmi; Rp0 di volume pilot) — lihat "Keputusan izin" di atas.
